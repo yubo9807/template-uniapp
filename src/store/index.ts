@@ -1,10 +1,10 @@
-import { Store } from 'vuex';
+import Vuex from 'vuex'
 import user from './modules/user';
 
-const store: any = new Store({
+const store = new Vuex.Store({
   modules: {
     user
-  }
+  },
 })
 
 export default store;
