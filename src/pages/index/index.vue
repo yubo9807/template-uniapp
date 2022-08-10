@@ -6,15 +6,35 @@
 		</view>
 		<u-button text="月落"></u-button>
 		<u--text text="我用十年青春,赴你最后之约"></u--text>
+		<Comp />
 	</view>
 </template>
 
 <script lang="ts">
-export default {
+import Comp from '@/components/test/index.vue'
+import { onLoad } from '@/utils/uni-composition-api';
+import { defineComponent } from '@vue/composition-api';
+
+export default defineComponent({
+	components: {
+		Comp
+	},
 	setup() {
 		console.log(1111111)
+
+		onLoad(() => {
+			console.log('onload1')
+		})
+
+		onLoad(() => {
+			console.log('onload2')
+		})
+
+		onLoad(() => {
+			console.log('onload3')
+		})
 	}
-};
+});
 </script>
 
 <style>

@@ -1,7 +1,7 @@
 import Vue from 'vue';
 import store from './store';
 import VueCompositionAPI from '@vue/composition-api';
-import UniCompositionAPI from 'uni-composition-api';
+import UniCompositionAPI from '@/utils/uni-composition-api';
 import uView from 'uview-ui';
 import App from './App.vue';
 
