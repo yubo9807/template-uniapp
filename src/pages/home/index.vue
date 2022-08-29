@@ -12,7 +12,7 @@
 
 <script lang="ts">
 import Comp from '@/components/test/index.vue'
-import { onLoad } from '@/utils/uni-composition-api';
+import { onLoad } from 'uni-composition-api';
 import { defineComponent } from '@vue/composition-api';
 
 export default defineComponent({
@@ -33,6 +33,10 @@ export default defineComponent({
 		onLoad(() => {
 			console.log('onload3')
 		})
+
+		return {
+			title: 'heihei'
+		}
 	}
 });
 </script>

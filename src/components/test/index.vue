@@ -3,7 +3,7 @@
 </template>
 
 <script>
-import { onLoad } from '@/utils/uni-composition-api'
+import { onLoad } from 'uni-composition-api'
 export default {
   setup() {
     onLoad(() => {

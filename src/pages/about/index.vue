@@ -4,8 +4,8 @@
   </view>
 </template>
 
-<script>
-import { onShow } from '@/utils/uni-composition-api';
+<script lang='ts'>
+import { onShow } from 'uni-composition-api';
 export default {
   setup() {
     onShow(() => {
