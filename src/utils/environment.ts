@@ -1,5 +1,4 @@
 
-const ua = navigator.userAgent.toLowerCase();
 
 /**
  * 获取环境
@@ -8,7 +7,10 @@ const ua = navigator.userAgent.toLowerCase();
  * @returns browser 浏览器环境
  * @returns app APP环境
  */
-export function getENVIR() {
+export function getENVIR(): string {
+  if (!navigator) return 'wxapp';  // 在开发工具中会报错
+
+  const ua = navigator.userAgent.toLowerCase();
   const isWeixin = ua.indexOf('micromessenger') !== -1;
   const isInApp = /(^|;\s)app\//.test(ua);
   if (isWeixin) {
