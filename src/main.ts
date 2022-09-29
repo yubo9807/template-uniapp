@@ -6,7 +6,7 @@ import uView from 'uview-ui';
 import App from './App.vue';
 
 Vue.use((VueCompositionAPI as any));
-App.use(UniCompositionAPI);
+Vue.use(UniCompositionAPI);
 App.use(uView);
 Vue.config.productionTip = false;
 
