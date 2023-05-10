@@ -1,5 +1,5 @@
 import request from './request';
-import { APPID, SECRET } from '@/store/modules/user';
+import { APPID, SECRET } from '@/store/user';
 
 const BASE_WECHAT_URL = 'https://api.weixin.qq.com';
 

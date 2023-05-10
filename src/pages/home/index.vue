@@ -5,7 +5,9 @@
 				<text class="title">{{title}}</text>
 		</view>
 		<u-button text="月落"></u-button>
-		<u--text text="我用十年青春,赴你最后之约"></u--text>
+		<u-text text="我用十年青春,赴你最后之约"></u-text>
+		<div>{{ store.count }}</div>
+		<button @click="store.setCount(store.count+1)">click</button>
 		<Comp />
 	</view>
 </template>
@@ -14,6 +16,7 @@
 import Comp from '@/components/test/index.vue'
 import { onLoad } from 'uni-composition-api';
 import { defineComponent } from '@vue/composition-api';
+import useStore from '@/store/count';
 
 export default defineComponent({
 	components: {
@@ -34,8 +37,11 @@ export default defineComponent({
 			console.log('onload3')
 		})
 
+		const store = useStore();
+
 		return {
-			title: 'heihei'
+			title: 'heihei',
+			store,
 		}
 	}
 });
