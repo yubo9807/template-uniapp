@@ -1,23 +1,17 @@
 <template>
   <view class="page-about">
     about
+    <Test />
   </view>
 </template>
 
 <script lang='ts'>
-import { onShow } from 'uni-composition-api';
+import Test from '@/components/test/index.vue';
 export default {
-  setup() {
-    onShow(() => {
-      console.log('page about onshow')
-    })
+  components: {
+    Test,
   },
-  onShow() {
-    console.log('this onshow')
-  }
+  setup() {
+  },
 }
 </script>
-
-<style>
-
-</style>
