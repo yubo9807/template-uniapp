@@ -1,5 +1,5 @@
 import { reactive, watch, nextTick } from '@vue/composition-api';
-import { clone } from "../utils/object";
+import { deepClone } from "../utils/object";
 import { AnyObj } from "../utils/type";
 
 const actionFlag = Symbol('action');
@@ -7,12 +7,14 @@ function isAction(func: unknown) {
   return typeof func === 'function' && func.prototype[actionFlag] === actionFlag;
 }
 
-class Stroe<S, A> {
+type Obj = Record<string, any>
+
+class Stroe<S extends Obj, A extends Obj> {
   state:   S
   actions: A
   #lock = true;
   constructor(state: S, actions: A) {
-    this.state = reactive(clone(state));
+    this.state = reactive(deepClone(state));
 
     // 监听数据：若通过直接赋值的方式，恢复到原先的值
     watch(() => this.state, () => {
@@ -27,20 +29,22 @@ class Stroe<S, A> {
       const self = this;
       function func(...args: unknown[]) {
         self.#lock = false;                   // 解锁
-        const result = actions[key as string](...args);
+        const result = actions[key](...args);
         self._merge(state);
         if (typeof result === 'object' && result[Symbol.toStringTag] === 'Promise') {
-          result.then(() => {
+          result.then(res => {
             self._merge(state);
             nextTick(() => self.#lock = true);
+            return res;
           })
         } else {
           self._merge(state);
           nextTick(() => self.#lock = true);  // 重新上锁
+          return result;
         }
       }
       func.prototype[actionFlag] = actionFlag;
-      this.actions[key as string] = func;
+      this.actions[key] = func as any;
     }
   }
 
@@ -75,7 +79,7 @@ class Stroe<S, A> {
  * @param actions 
  * @returns 
  */
-export function createStore<S extends object, A extends object>(state: S, actions: A): () => S & A {
+export function createStore<S extends Obj, A extends Obj>(state: S, actions: A): () => S & A {
   return () => {
     const s = new Stroe(state, actions);
     return s.store;
