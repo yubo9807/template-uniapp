@@ -16,13 +16,6 @@ class Stroe<S extends Obj, A extends Obj> {
   constructor(state: S, actions: A) {
     this.state = reactive(deepClone(state));
 
-    // 监听数据：若通过直接赋值的方式，恢复到原先的值
-    watch(() => this.state, () => {
-      if (this.#lock) {  // 上锁时不允许改变任何值
-        this._merge(state);
-      }
-    }, { deep: true });
-
     // 包装每个 actions
     (this.actions as AnyObj) = {};
     for (const key in actions) {
@@ -42,9 +35,27 @@ class Stroe<S extends Obj, A extends Obj> {
           return result;
         }
       }
+
       func.prototype[actionFlag] = actionFlag;
-      this.actions[key] = func as any;
+      self.actions[key] = func as any;
     }
+
+    // 合并对象
+    Object.assign(this.state, this.actions);  // 将 actions 塞到 state 中
+    for (const key in this.actions) {
+      Object.defineProperty(this.state, key, {
+        writable: false,  // actions 不可被重写
+      })
+    }
+
+    // 监听数据：若通过直接赋值的方式改变数据，恢复到原先的值
+    watch(() => this.state, () => {
+      if (this.#lock) {  // 上锁时不允许改变任何值
+        console.error('Failed to update state.');
+        this._merge(state);
+      }
+    }, { deep: true });
+
   }
 
   /**
@@ -53,6 +64,8 @@ class Stroe<S extends Obj, A extends Obj> {
    */
   _merge(state: S) {
     const targetKsys = Object.keys(state);
+
+    // 只对 state 数据做更改
     for (const prop in state) {
       this.state[prop] = state[prop];
     }
@@ -62,15 +75,10 @@ class Stroe<S extends Obj, A extends Obj> {
     }
   }
 
-  get store() {
-    this.#lock = false;
-    const store = Object.assign(this.state, this.actions);
-    nextTick(() => this.#lock = true);
-    return store;
-  }
-
 }
 
+
+const collectMap: WeakMap<Obj, Obj> = new WeakMap();
 
 /**
  * 创建一个 Store
@@ -80,7 +88,10 @@ class Stroe<S extends Obj, A extends Obj> {
  */
 export function createStore<S extends Obj, A extends Obj>(state: S, actions: A): () => S & A {
   return () => {
-    const s = new Stroe(state, actions);
-    return s.store;
+    if (!collectMap.has(state)) {
+      const s = new Stroe(state, actions);
+      collectMap.set(state, s.state);
+    }
+    return collectMap.get(state) as S & A;
   }
 }
