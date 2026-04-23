@@ -1,31 +1,32 @@
-import { provide } from "@vue/composition-api";
-import { onHide, onLoad, onPageScroll, onShow } from "uni-composition-api"
+import { inject, provide } from "@vue/composition-api";
+import { onHide, onLoad, onPageScroll, onShow, onReachBottom } from "uni-composition-api"
 
-
-export type HookName = 'onLoad' | 'onShow' | 'onHide' | 'onPageScroll'
-export type HookItem = {
-  name: HookName
-  hook: Function
+type HookConfig = {
+  onLoad:        (o: AnyObject) => void
+  onUnload:      Function
+  onShow:        Function
+  onHide:        Function
+  onPageScroll:  (e: { scrollTop: number }) => void
+  onReachBottom: Function
 }
-export type HookFunc = (hookName: HookName, func: Function) => {}
+type HookName = keyof HookConfig
+// type HookFunc = (hookName: HookName, func: Function) => {}
 
-export const ADD_HOOK_FUNC = 'addHookFunc';
+const ADD_HOOK_FUNC = 'addHookFunc';
 
 /**
  * 子组件无法直接使用 uni 中的一些钩子
  * 向子组件注入一些钩子
  * 使用：引入到父组件当中，在子组件中使用 inject 添加相应的钩子
  */
-export default () => {
+export function provideHooks() {
 
-  const hookFuncList: HookItem[] = [];  // 收集钩子函数
+  const hookFuncList: { name: HookName, hook: HookConfig[HookName] }[] = [];  // 收集钩子函数
 
   // 向子组件提供一个可以调用钩子的函数
-  provide(ADD_HOOK_FUNC, (name: HookName, hook: Function) => {
+  provide(ADD_HOOK_FUNC, <K extends HookName, V extends HookConfig[K]>(name: K, hook: V ) => {
     hookFuncList.push({ name, hook });
   })
-
-  const promise = Promise.resolve();
 
   /**
    * 执行对应的钩子函数
@@ -33,7 +34,7 @@ export default () => {
    * @param params 钩子自带参数
    */
   async function performFunc(hookName: HookName, params: any = void 0) {
-    await promise;  // 在微队列中执行这些添加的钩子
+    await Promise.resolve();  // 在微队列中执行这些添加的钩子
     const funcList = hookFuncList.filter(val => val.name === hookName);
     funcList.forEach(val => val.hook(params));
   }
@@ -47,8 +48,19 @@ export default () => {
   onHide(() => performFunc('onHide'));
 
   onPageScroll(e => performFunc('onPageScroll', e));
+
+  onReachBottom(() => performFunc('onReachBottom'));
   // #endregion
 
-
   return {}
+}
+
+/**
+ * 子组件使用钩子
+ * @param hookName 
+ * @param callback 
+ */
+export function useHook<K extends HookName, V extends HookConfig[K]>(hookName: K, callback: V) {
+  const func = inject(ADD_HOOK_FUNC) as Function;
+  func && func(hookName, callback);
 }

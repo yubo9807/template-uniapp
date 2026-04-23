@@ -18,18 +18,23 @@ export default (option: UniNamespace.RequestOptions, noTips = false) => {
 
       // 请求成功
       success(response) {
-        if (response.header && response.header['Content-Type'].includes('text/html;')) {
-          !noTips && uni.showToast({ title: 'Content-Type:' + response.header['Content-Type'], icon: 'none' });
+        let contentType = response.header['content-type'];
+        // #ifdef MP-WEIXIN
+        contentType = response.header['Content-Type'];
+        // #endif
+        if (contentType.includes('text/html;')) {
+          !noTips && uni.showToast({ title: 'Content-Type:' + contentType, icon: 'none' });
           return reject(response);
         }
 
-        if (response.statusCode) {
-          const { data, status } = response;
+        const { statusCode, data } = response;
+        if (statusCode === 200) {
 
           // 按后端约定数据全局报错
-          if (status !== 200 && !noTips) {
-            uni.showToast({ title: data.message, icon: 'none' });
-            return reject(data);
+          if (data.code === 401) {
+            uni.showToast({ title: data.msg || '登录过期', icon: 'none' });
+            uni.reLaunch({ url: '/pages/login/login' });
+            return reject(response);
           }
 
           return resolve(data);
